@@ -279,6 +279,14 @@ class Apply
         }
 
 
+        // A package behind a WordPress post password downloads only after the visitor has entered the
+        // password on the package page, so send them there; a master key link doesn't need it
+        if (!$isMaster && WPDM()->package->postPasswordRequired($id)) {
+            nocache_headers();
+            wp_safe_redirect(get_permalink($id));
+            die();
+        }
+
         if (WPDM()->package->isLocked($id) && !$keyValid && !$isMaster)
             Messages::error(__("&mdash; You are not allowed to download &mdash;", "download-manager"), 1);
 
@@ -295,7 +303,8 @@ class Apply
         }
 
         //Only published packages are downloadable by everyone; other statuses need read_post on the package
-        if(!WPDM()->package->userCanReadPackage($id)) {
+        //(the post password was checked above, where a master key skips it)
+        if(!WPDM()->package->userCanReadPackage($id, false)) {
 	        Messages::error( __( '403 - Access Forbidden!', 'download-manager' ), 1 );
         }
 

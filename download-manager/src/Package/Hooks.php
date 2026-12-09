@@ -66,6 +66,11 @@ class Hooks
             return $content;
         }
 
+        // Behind a post password the content is WordPress's password form: keep it
+        if ( WPDM()->package->postPasswordRequired( get_the_ID() ) ) {
+            return $content;
+        }
+
         $template = get_post_meta(get_the_ID(), '__wpdm_page_template', true);
         $data = WPDM()->package->fetchTemplate($template, get_the_ID(), 'page');
 

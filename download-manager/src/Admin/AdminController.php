@@ -39,7 +39,6 @@ class AdminController {
 	    add_action("admin_notices", [$this, 'notices']);
         add_action("wp_ajax_wpdm_remove_admin_notice", [$this, 'removeNotices']);
         add_action("wp_ajax_hide_wpdmpro_notice", [$this, 'hideProNotice']);
-        add_action("wp_ajax_wpdm_iconFinder", [$this, 'iconFinder']);
 
         add_filter("user_row_actions", [$this, 'usersRowAction'], 10, 2);
 
@@ -229,14 +228,5 @@ class AdminController {
             include_once wpdm_admin_tpl_path("admin-footer.php");
 		}
 	}
-
-	function iconFinder() {
-        //__::isAuthentic('__icononce', WPDM_PUB_NONCE, WPDM_ADMIN_CAP);
-
-		include_once wpdm_admin_tpl_path("iconfinder.php");
-
-        die();
-
-    }
 
 }

@@ -60,7 +60,8 @@ class Shortcodes
         //Return if id is invalid
         if (!$id || get_post_type($id) !== 'wpdmpro') return '';
 
-        if (get_post_status($id) !== 'publish' && !is_user_logged_in()) return Messages::permission_denied($id, __('Private File - Access Forbidden', 'download-manager'));
+        //Unpublished packages only render for users who may read them, logged in or not
+        if (!WPDM()->package->userCanReadPackage($id, false)) return Messages::permission_denied($id, __('Private File - Access Forbidden', 'download-manager'));
 
         //Link template
         $template = isset($params['template']) ? $params['template'] : get_post_meta($id, '__wpdm_template', true);

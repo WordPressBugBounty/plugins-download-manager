@@ -5,7 +5,7 @@ Tags: download manager, document management, file manager, digital store, ecomme
 Requires at least: 5.3
 Tested up to: 7.1
 License: GPLv3
-Stable tag: 3.3.80
+Stable tag: 3.3.81
 
 This File Management & Digital Store plugin will help you to control file downloads & sell digital products from your WP site.
 
@@ -201,6 +201,14 @@ By using this plugin, you acknowledge and agree to the terms and policies of the
 19. More features
 
 == Changelog ==
+
+= 3.3.81 - 2026.12.09 =
+* Fixed: Safari saved download file names with spaces or non-Latin characters as percent codes (e.g. My%20File.pdf)
+* Fixed: Invisible characters pasted into package titles could make iPhone Safari fail to save the download
+* Security: Packages with a WordPress post password could be downloaded without entering it
+* Security: A shortcode template could print a package's post password
+* Security: Removed the IconFinder icon search, which any logged-in user could run with a built-in API key
+* Security: Draft, pending and private packages no longer show their title or details on the lock and embed pages
 
 = 3.3.80 - 2026.11.26 =
 * Improved: Shared design tokens for front-end and admin styles, so dark mode applies consistently across components

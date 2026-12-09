@@ -115,26 +115,21 @@ class FileSystem {
 
 		$filename = apply_filters( "wpdm_download_filename", $filename, $filepath, $extras );
 
-		$filename = rawurlencode( $filename );
-
 		$parallel_download = (int) get_option( '__wpdm_parallel_download', 1 );
 		if ( $parallel_download === 0 ) {
 			TempStorage::set( "download." . __::get_client_ip(), 1, 15 );
 		}
 
 		if ( ! isset( $extras['play'] ) ) {
-			if ( get_option( '__wpdm_open_in_browser', 0 ) || wpdm_query_var( 'open' ) == 1 ) {
-				header( "Content-disposition: inline;filename=\"{$filename}\"" );
-			} else {
-				header( "Content-disposition: attachment;filename=\"{$filename}\"" );
-			}
+			$disposition = get_option( '__wpdm_open_in_browser', 0 ) || wpdm_query_var( 'open' ) == 1 ? 'inline' : 'attachment';
+			header( 'Content-Disposition: ' . self::contentDisposition( $filename, $disposition ) );
 
 			header( "Content-Transfer-Encoding: binary" );
 		}
 
 		if ( (int) get_option( '__wpdm_download_resume', 1 ) === 2 ) {
 			header( "Content-Length: " . $file_size );
-			header( "Content-disposition: attachment;filename=\"{$filename}\"" );
+			header( 'Content-Disposition: ' . self::contentDisposition( $filename ) );
 			readfile( $filepath );
 
 			return;
@@ -333,7 +328,7 @@ class FileSystem {
 		}
 		header( "Content-Description: File Transfer" );
 		header( "Content-Type: {$filetype['type']}" );
-		header( "Content-disposition: attachment;filename=\"$filename\"" );
+		header( 'Content-Disposition: ' . self::contentDisposition( $filename ) );
 		header( "Content-Transfer-Encoding: Binary" );
 		header( "Content-Length: " . strlen( $content ) );
 		echo $content;
@@ -350,11 +345,73 @@ class FileSystem {
 		$filetype = wp_check_filetype( $filename );
 		header( "Content-Description: File Transfer" );
 		header( "Content-Type: {$filetype['type']}" );
-		header( "Content-disposition: attachment;filename=\"$filename\"" );
+		header( 'Content-Disposition: ' . self::contentDisposition( $filename ) );
 		header( "Content-Transfer-Encoding: Binary" );
 		if ( $size ) {
 			header( "Content-Length: " . $size );
 		}
+	}
+
+	/**
+	 * Content-Disposition value for a download, e.g.
+	 * `attachment; filename="Uebung.pdf"; filename*=UTF-8''%C3%9Cbung.pdf`.
+	 *
+	 * Browsers disagree on a non-ASCII name in a plain filename="…": Chrome and Firefox
+	 * percent-decode it, Safari keeps the escapes, so a Cyrillic title downloaded as
+	 * "%D0%9F%D1%80….zip" in Safari. Every current browser prefers filename* (RFC 6266,
+	 * RFC 8187), so the real name goes there and filename keeps an ASCII fallback.
+	 *
+	 * @since 3.3.81
+	 *
+	 * @param string $filename Name to save the file as, not encoded.
+	 * @param string $type     attachment or inline.
+	 *
+	 * @return string
+	 */
+	public static function contentDisposition( $filename, $type = 'attachment' ) {
+		$name     = self::downloadName( $filename );
+		$fallback = self::asciiDownloadName( $name );
+		$value    = ( 'inline' === $type ? 'inline' : 'attachment' ) . '; filename="' . $fallback . '"';
+
+		// Some browsers percent-decode filename, so a name with "%" gets the exact form too.
+		if ( $fallback !== $name || false !== strpos( $name, '%' ) ) {
+			$value .= "; filename*=UTF-8''" . rawurlencode( $name );
+		}
+
+		return $value;
+	}
+
+	/**
+	 * A download name without invisible characters. Line breaks and line separators
+	 * (U+2028 often comes along when a title is pasted from a PDF) become a space, or
+	 * disappear when next to a space, dash, underscore or dot already; format characters
+	 * such as zero-width spaces, direction marks and the BOM are removed.
+	 *
+	 * @since 3.3.81
+	 *
+	 * @param string $filename File name.
+	 *
+	 * @return string
+	 */
+	public static function downloadName( $filename ) {
+		$name   = wp_check_invalid_utf8( (string) $filename, true );
+		$name   = preg_replace( '/\p{Cf}+/u', '', $name );
+		$breaks = '[\p{Cc}\p{Zl}\p{Zp}]+';
+		$name   = preg_replace( "/(?<=[ ._-]){$breaks}|{$breaks}(?=[ ._-])/u", '', $name );
+		$name   = trim( preg_replace( "/{$breaks}/u", ' ', $name ) );
+
+		return '' === $name ? 'download' : $name;
+	}
+
+	/**
+	 * ASCII form of a download name for the plain filename parameter: accents
+	 * transliterated, anything else outside printable ASCII replaced with "_",
+	 * and the quote and backslash that would break the quoted value replaced too.
+	 */
+	private static function asciiDownloadName( $name ) {
+		$ascii = preg_replace( '/[^\x20-\x7E]+/', '_', remove_accents( $name ) );
+
+		return str_replace( [ '"', '\\' ], '_', $ascii );
 	}
 
 

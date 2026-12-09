@@ -117,6 +117,10 @@ class PackageController extends PackageTemplate {
 
 		$ID = $post_vars['ID'];
 
+		// Every scalar here becomes a template tag, and a shortcode can pass its own template:
+		// [post_password] printed the package's post password
+		unset( $post_vars['post_password'] );
+
 		// Never run stripcslashes() on stored input: it decodes C-style escapes
 		// ( \x3C etc. ) back into active markup after save-time KSES has already run.
 		$post_vars['title']       = esc_html( $post_vars['post_title'] );
@@ -429,6 +433,19 @@ class PackageController extends PackageTemplate {
 
 		}
 
+		// Behind a post password the package keeps its description, excerpt and files to itself until
+		// the visitor has entered the password, and its download button leads to the package page,
+		// where WordPress asks for it
+		if ( $this->postPasswordRequired( $ID ) ) {
+			foreach ( array( 'post_content', 'post_excerpt', 'post_content_filtered', 'description', 'excerpt', 'file_list', 'file_list_grid', 'play_list', 'audio_player', 'audio_player_single' ) as $hidden ) {
+				$post_vars[ $hidden ] = '';
+			}
+			$post_vars['download_url']        = get_permalink( $ID );
+			$post_vars['download_link_popup'] =
+			$post_vars['download_link_extended'] =
+			$post_vars['download_link'] = "<a class='wpdm-download-link {$post_vars['btnclass']}' href='" . esc_url( $post_vars['download_url'] ) . "'>{$post_vars['link_label']}</a>";
+		}
+
 		if ( ! isset( $post_vars['formatted'] ) ) {
 			$post_vars['formatted'] = 0;
 		}
@@ -625,18 +642,44 @@ class PackageController extends PackageTemplate {
 	 * Published packages are readable by everyone (access roles are checked separately);
 	 * private, draft, pending and scheduled packages require the read_post capability,
 	 * so only the author, editors and administrators can download them.
+	 * A package behind a WordPress post password is readable once the visitor has entered it.
 	 *
-	 * @param int $ID
+	 * @param int  $ID
+	 * @param bool $check_post_password False to check the post status only.
 	 *
 	 * @return bool
 	 */
-	public function userCanReadPackage( $ID ) {
+	public function userCanReadPackage( $ID, $check_post_password = true ) {
 		$ID = (int) $ID;
 		if ( ! $ID || get_post_type( $ID ) !== 'wpdmpro' ) {
 			return false;
 		}
 
+		if ( $check_post_password && $this->postPasswordRequired( $ID ) ) {
+			return false;
+		}
+
 		return get_post_status( $ID ) === 'publish' || current_user_can( 'read_post', $ID );
+	}
+
+	/**
+	 * Whether the package is behind a WordPress post password that the current visitor has not
+	 * entered yet. Visitors enter it on the package page, and WordPress keeps it in a cookie.
+	 * People who can edit the package are never asked for it.
+	 *
+	 * @since 3.3.81
+	 *
+	 * @param int $ID
+	 *
+	 * @return bool
+	 */
+	public function postPasswordRequired( $ID ) {
+		$ID = (int) $ID;
+		if ( ! $ID || ! post_password_required( $ID ) ) {
+			return false;
+		}
+
+		return ! current_user_can( 'edit_post', $ID );
 	}
 
 	/**
@@ -1418,6 +1461,14 @@ class PackageController extends PackageTemplate {
 		$template_type = isset( $template_type ) ? $template_type : 'link';
 		$link_label    = apply_filters( "wpdm_link_label", $link_label, $ID, $template_type );
 
+		// Behind a post password: lead to the package page, where WordPress asks for it
+		if ( $this->postPasswordRequired( $ID ) ) {
+			$style = wpdm_download_button_style( ( $template_type === 'page' ), $ID );
+			$style = isset( $btnclass ) && $btnclass !== '' ? $btnclass : $style;
+
+			return "<a class='wpdm-download-link {$style}' href='" . esc_url( get_permalink( $ID ) ) . "'>{$link_label}</a>";
+		}
+
 		$loginmsg = Messages::login_required( $ID );
 
 		$download_url = $this->getDownloadURL( $ID );
@@ -1792,6 +1843,11 @@ class PackageController extends PackageTemplate {
 
 		// Get template content
 		$template = $this->getTemplateContent( $template, $vars['ID'], $type );
+
+		// Behind a post password: no file lists, players, galleries or previews built from the files
+		if ( $this->postPasswordRequired( $vars['ID'] ) ) {
+			$template = preg_replace( '/\[(?:file_list|play_list|audio_player|video_player|image_gallery|pdf_thumb|product_preview|doc_preview|video_preview_modal|dir_view)[^\]]*\]/', '', $template );
+		}
 
 		if ( isset( $vars['__loginform_only'] ) && $vars['__loginform_only'] != '' ) {
 			return $vars['__loginform_only'];

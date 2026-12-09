@@ -8,11 +8,10 @@ if (!defined('ABSPATH')) die();
 
 error_reporting(0);
 //global $post;
-$ID = wpdm_query_var('__wpdmlo');
+$ID = wpdm_query_var('__wpdmlo', 'int');
 
-$post_type = get_post_type($ID);
-$post_status = get_post_status($ID);
-if($post_type !== 'wpdmpro' && $post_status !== 'publish'){
+// Draft, pending, private and scheduled packages only open for users who may read them
+if ( ! WPDM()->package->userCanReadPackage( $ID, false ) ) {
     \WPDM\__\Messages::fullPage("Error: Invalid request", \WPDM\__\UI::card("Error: Invalid request", ["Your request could not be processed."]));
     die();
 }
