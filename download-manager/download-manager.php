@@ -5,7 +5,7 @@ Plugin URI: https://www.wpdownloadmanager.com/purchases/
 Description: Manage, Protect and Track file downloads, and sell digital products from your WordPress site. A complete digital asset management solution.
 Author: W3 Eden, Inc.
 Author URI: https://www.wpdownloadmanager.com/
-Version: 3.3.81
+Version: 3.3.82
 Text Domain: download-manager
 Domain Path: /languages
 */
@@ -40,7 +40,7 @@ use WPDM\Widgets\WidgetController;
 
 global $WPDM;
 
-define('WPDM_VERSION','3.3.81');
+define('WPDM_VERSION','3.3.82');
 
 define('WPDM_TEXT_DOMAIN','download-manager');
 
@@ -244,10 +244,14 @@ final class WordPressDownloadManager{
     function update( $upgrader_object, $options ) {
         $current_plugin_path_name = plugin_basename( __FILE__ );
         if(!is_array($options)) return;
-        if ($options['action'] == 'update' && $options['type'] == 'plugin' ){
+        if (($options['action'] ?? '') == 'update' && ($options['type'] ?? '') == 'plugin' ){
             if(isset($options['plugins']) && is_array($options['plugins'])) {
                 foreach ($options['plugins'] as $each_plugin) {
                     if ($each_plugin == $current_plugin_path_name) {
+                        // This runs in the copy being replaced, after WordPress has tried to install the
+                        // new one. If that failed, the plugin folder can be empty: loading Installer from
+                        // it would end the request with a fatal error, hiding WordPress's own message.
+                        if (!class_exists(Installer::class)) return;
                         if (Installer::dbUpdateRequired()) {
                             Installer::updateDB();
                             return;

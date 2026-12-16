@@ -106,6 +106,8 @@ class Messages {
     public static function login_required($ID = null){
         $message = get_option("wpdm_login_msg");
 	    $message = self::decode_html($message);
+	    // Resolve the URL tags here, from the permalink, so callers never fill [this_url] with the request URI
+	    $message = str_replace(['[this_url]', '[package_url]'], [get_permalink(), get_permalink($ID)], $message);
 	    $message = __::sanitize_var($message, 'kses');
         $message = trim($message) !== '' ? $message : WPDM()->user->login->modalLoginFormBtn(['class' => 'btn btn-danger', 'label' => '<i class="fas fa-lock mr-3"></i>'.__( "Login", "download-manager" )]);
         return $message;
@@ -114,6 +116,7 @@ class Messages {
     public static function permission_denied($ID = null, $default = ''){
         $message = get_option("__wpdm_permission_denied_msg");
         $message = self::decode_html($message);
+	    $message = str_replace(['[this_url]', '[package_url]'], [get_permalink(), get_permalink($ID)], $message);
 	    $message = __::sanitize_var($message, 'kses');
 		if(trim($message === '')) $message = wpdm_escs($default);
         $message = trim($message) !== '' ? $message : WPDM()->ui->button('<i class="fas fa-lock mr-3"></i>'.__( "Access Denied", "download-manager" ), ['class' => 'btn btn-danger']);

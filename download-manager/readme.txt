@@ -3,9 +3,9 @@ Contributors: w3eden, codename065, shahriar0822, shimo16ab, shafayat-alam
 Donate link:
 Tags: download manager, document management, file manager, digital store, ecommerce, download monitor
 Requires at least: 5.3
-Tested up to: 7.1
+Tested up to: 7.2
 License: GPLv3
-Stable tag: 3.3.81
+Stable tag: 3.3.82
 
 This File Management & Digital Store plugin will help you to control file downloads & sell digital products from your WP site.
 
@@ -201,6 +201,11 @@ By using this plugin, you acknowledge and agree to the terms and policies of the
 19. More features
 
 == Changelog ==
+
+= 3.3.82 - 2026.12.16 =
+* Security: Password-locked packages could be brute-forced through the validate-password endpoint; failed guesses are now limited per IP and package ( Reported via WordPress.org Plugin Review )
+* Security: A crafted URL could run shortcodes through the [this_url] tag in the login-required message; the tag now uses the page permalink ( Reported via Patchstack )
+* Fixed: A plugin update that WordPress could not finish ended in "Class WPDM\__\Installer not found" instead of WordPress's own error message
 
 = 3.3.81 - 2026.12.09 =
 * Fixed: Safari saved download file names with spaces or non-Latin characters as percent codes (e.g. My%20File.pdf)

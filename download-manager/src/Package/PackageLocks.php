@@ -18,6 +18,85 @@ class PackageLocks
 
     }
 
+    /**
+     * Limit on wrong password guesses before a short lockout, counted per client IP and
+     * per lock. Stops an unauthenticated visitor from brute-forcing a package, file or
+     * media password through the REST validators (CWE-307).
+     *
+     * @return array{0:int,1:int} [max failures, window in seconds]
+     */
+    private static function passwordThrottleConfig()
+    {
+        $max    = (int) apply_filters('wpdm_password_attempt_limit', (int) get_option('__wpdm_password_attempt_limit', 5));
+        $window = (int) apply_filters('wpdm_password_attempt_window', (int) get_option('__wpdm_password_attempt_window', 900));
+        if ($max < 1)    $max = 5;
+        if ($window < 1) $window = 900;
+
+        return array($max, $window);
+    }
+
+    /**
+     * Transient key for the failed-guess counter. Scoped to the client IP and the lock,
+     * so a lockout never spreads to another visitor or another package.
+     */
+    private static function passwordFailKey($scope, $id)
+    {
+        return 'wpdm_pwfail_' . md5($scope . '|' . (int) $id . '|' . wpdm_get_client_ip());
+    }
+
+    /**
+     * Seconds the client must wait before guessing again, or 0 when not locked out.
+     */
+    public static function passwordLockoutRemaining($scope, $id)
+    {
+        list($max) = self::passwordThrottleConfig();
+        $rec = get_transient(self::passwordFailKey($scope, $id));
+        if (is_array($rec) && isset($rec['n'], $rec['exp']) && $rec['n'] >= $max && time() < $rec['exp']) {
+            return (int) ($rec['exp'] - time());
+        }
+
+        return 0;
+    }
+
+    /**
+     * Record one wrong guess. The window is fixed from the first failure, so repeated
+     * guesses can't keep extending a lockout against a shared IP.
+     */
+    public static function recordPasswordFailure($scope, $id)
+    {
+        list(, $window) = self::passwordThrottleConfig();
+        $key = self::passwordFailKey($scope, $id);
+        $now = time();
+        $rec = get_transient($key);
+        if (!is_array($rec) || !isset($rec['exp']) || $now >= $rec['exp']) {
+            $rec = array('n' => 0, 'exp' => $now + $window);
+        }
+        $rec['n']++;
+        set_transient($key, $rec, max(1, $rec['exp'] - $now));
+    }
+
+    /**
+     * Clear the counter after a correct password, so a later typo starts fresh.
+     */
+    public static function clearPasswordFailures($scope, $id)
+    {
+        delete_transient(self::passwordFailKey($scope, $id));
+    }
+
+    /**
+     * JSON message shown to a locked-out client.
+     */
+    private static function passwordLockoutMessage($wait)
+    {
+        $minutes = max(1, (int) ceil($wait / 60));
+
+        return sprintf(
+            /* translators: %d: minutes to wait */
+            _n('Too many password attempts. Please try again in %d minute.', 'Too many password attempts. Please try again in %d minutes.', $minutes, 'download-manager'),
+            $minutes
+        );
+    }
+
     public static function askPassword($package){
         ob_start();
         $unqid = uniqid();
@@ -91,6 +170,12 @@ class PackageLocks
 		    wp_send_json($data);
 	    }
 
+        //Stop brute-force guessing: block once too many wrong guesses came from this IP for this package
+        $wait = self::passwordLockoutRemaining('password', $packageID);
+        if ($wait > 0) {
+            wp_send_json(['success' => false, 'message' => self::passwordLockoutMessage($wait)], 429);
+        }
+
         //Check if the given password is matched
         //Use strict, timing-safe comparison to avoid PHP type-juggling bypass (e.g. numeric password "123" matched by "1.23e2")
         if ($passwords && !hash_equals((string) $passwords, (string) $password) && substr_count($passwords, "[$password]") < 1) {
@@ -103,6 +188,13 @@ class PackageLocks
             $data['message'] = __("Wrong Password!", "download-manager") . " &nbsp; <span class='color-blue'><i class='fas fa-redo'></i> " . __("Try Again", "download-manager") . " </span>";
             $file = array();
             $error = true;
+        }
+
+        //A wrong (or empty) guess counts toward the lockout; a correct one clears the counter
+        if ($error) {
+            self::recordPasswordFailure('password', $packageID);
+        } else {
+            self::clearPasswordFailures('password', $packageID);
         }
 
         $passwordUsed = wpdm_valueof($passwordUsage, $password, ['validate' => 'int']);
