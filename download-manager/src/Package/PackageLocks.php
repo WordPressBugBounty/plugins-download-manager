@@ -21,7 +21,7 @@ class PackageLocks
     /**
      * Limit on wrong password guesses before a short lockout, counted per client IP and
      * per lock. Stops an unauthenticated visitor from brute-forcing a package, file or
-     * media password through the REST validators (CWE-307).
+     * media password through the REST validators and the media password form (CWE-307).
      *
      * @return array{0:int,1:int} [max failures, window in seconds]
      */
@@ -86,7 +86,7 @@ class PackageLocks
     /**
      * JSON message shown to a locked-out client.
      */
-    private static function passwordLockoutMessage($wait)
+    public static function passwordLockoutMessage($wait)
     {
         $minutes = max(1, (int) ceil($wait / 60));
 

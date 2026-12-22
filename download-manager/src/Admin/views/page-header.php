@@ -3,37 +3,49 @@
 use WPDM\__\__;
 
 if(!defined("ABSPATH")) die("Shit happens!");
+
+// Tab and button labels (and the title) may carry icon markup: <i> icons and inline SVG.
+// They are filtered to that markup instead of escaped; links, classes and attributes are escaped.
+$header_allowed_html = wp_kses_allowed_html( 'post' );
+$header_allowed_html['svg'] = array_fill_keys( [ 'xmlns', 'class', 'width', 'height', 'viewbox', 'fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin', 'aria-hidden', 'role', 'focusable', 'style' ], true );
+$header_svg_shape = array_fill_keys( [ 'class', 'd', 'cx', 'cy', 'r', 'rx', 'ry', 'x', 'y', 'x1', 'y1', 'x2', 'y2', 'width', 'height', 'points', 'transform', 'opacity', 'fill', 'fill-rule', 'clip-rule', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin' ], true );
+foreach ( [ 'g', 'path', 'circle', 'line', 'polyline', 'polygon', 'rect', 'ellipse' ] as $header_svg_tag ) {
+    $header_allowed_html[ $header_svg_tag ] = $header_svg_shape;
+}
+$header_attrs = function ( $attrs ) {
+    $html = '';
+    foreach ( (array) $attrs as $key => $value ) {
+        $html .= preg_replace( '/[^a-zA-Z0-9_\-:.]/', '', (string) $key ) . "='" . esc_attr( $value ) . "' ";
+    }
+    return $html;
+};
 ?>
 <div id="wpdm-admin-page-header">
-    <div id="wpdm-admin-main-header" class="<?=wpdm_valueof($params, 'class')?>">
+    <div id="wpdm-admin-main-header" class="<?=esc_attr( (string) wpdm_valueof($params, 'class') )?>">
         <div class="media">
             <div class="pull-right">
                 <?php
                 foreach($actions as $action){
 
-                    $class = __::valueof($action, 'class', ['default' => 'primary btn-simple']);
+                    $class = esc_attr( (string) __::valueof($action, 'class', ['default' => 'primary btn-simple']) );
 
-                    $attrs = '';
-                    if(isset($action['attrs'])) {
-                        foreach ($action['attrs'] as $key => $value) {
-                            $attrs .= "{$key}='{$value}' ";
-                        }
-                    }
+                    $attrs = isset($action['attrs']) ? $header_attrs($action['attrs']) : '';
+                    $name  = wp_kses( (string) ( $action['name'] ?? '' ), $header_allowed_html );
 
                     if(wpdm_valueof($action, 'link')) {
                         $link = wpdm_valueof($action, 'link');
                         if(!substr_count($link, '#'))
                             $link = admin_url($link);
-                        echo "<a class='btn btn-{$class} btn-sm' href='{$link}' {$attrs}>{$action['name']}</a> ";
+                        echo "<a class='btn btn-{$class} btn-sm' href='" . esc_url( $link ) . "' {$attrs}>{$name}</a> ";
                     }
 
                     if(wpdm_valueof($action, 'type') === 'submit') {
-                        echo "<button type='submit' class='btn btn-{$class}' {$attrs}>{$action['name']}</button> ";
+                        echo "<button type='submit' class='btn btn-{$class}' {$attrs}>{$name}</button> ";
                     }
 
                     if(wpdm_valueof($action, 'type') === 'button') {
 
-                        echo "<button type='button' class='btn btn-{$class}' {$attrs}>{$action['name']}</button> ";
+                        echo "<button type='button' class='btn btn-{$class}' {$attrs}>{$name}</button> ";
                     }
                 }
                 ?>
@@ -42,7 +54,7 @@ if(!defined("ABSPATH")) die("Shit happens!");
                 <div class="media">
                     <div class="media-body">
                         <h3>
-                           <?= __::is_url($icon) ? "<img src='{$icon}' />" : "<i class='fa fa-{$icon}'></i>" ?> <?= $title; ?>
+                           <?= __::is_url($icon) ? "<img src='" . esc_url( $icon ) . "' />" : "<i class='fa fa-" . esc_attr( $icon ) . "'></i>" ?> <?= wp_kses( (string) $title, $header_allowed_html ); ?>
                         </h3>
                     </div>
                 </div>
@@ -55,16 +67,12 @@ if(!defined("ABSPATH")) die("Shit happens!");
 
                 <?php
                 foreach($menus as $menu){
-                    $attrs = '';
-                    if(isset($menu['attrs'])) {
-                        foreach ($menu['attrs'] as $key => $value) {
-                            $attrs .= "{$key}='{$value}' ";
-                        }
-                    }
+                    $attrs = isset($menu['attrs']) ? $header_attrs($menu['attrs']) : '';
                     $link_endpoint = wpdm_valueof($menu, 'link');
                     $link = !preg_match("/#(.*)/", $link_endpoint, $result) ? admin_url($link_endpoint) : $link_endpoint;
                     $active = wpdm_valueof($menu, 'active') ? 'active' : '';
-                    echo "<li><a class='nav-link {$active}' href='{$link}' {$attrs}>{$menu['name']}</a><span></span></li>";
+                    $name = wp_kses( (string) ( $menu['name'] ?? '' ), $header_allowed_html );
+                    echo "<li><a class='nav-link {$active}' href='" . esc_url( $link ) . "' {$attrs}>{$name}</a><span></span></li>";
                 }
                 ?>
             </ul>

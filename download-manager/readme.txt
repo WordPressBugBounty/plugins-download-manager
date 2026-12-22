@@ -5,7 +5,7 @@ Tags: download manager, document management, file manager, digital store, ecomme
 Requires at least: 5.3
 Tested up to: 7.2
 License: GPLv3
-Stable tag: 3.3.82
+Stable tag: 3.3.83
 
 This File Management & Digital Store plugin will help you to control file downloads & sell digital products from your WP site.
 
@@ -202,10 +202,16 @@ By using this plugin, you acknowledge and agree to the terms and policies of the
 
 == Changelog ==
 
+= 3.3.83 - 2026.12.23 =
+* Security: Private media passwords could be guessed without limit through the media password form; wrong guesses now lock out per IP and file, like package passwords ( Reported by Faizan Baloch )
+* Fixed: With the colour scheme set to System, Exhibit and nine other page templates showed unreadable text and a blank download box on devices in dark mode
+* Fixed: With the colour scheme set to System, package pages on themes that stay light showed light text on a white page to visitors in dark mode; the page now has its own dark background
+
 = 3.3.82 - 2026.12.16 =
 * Security: Password-locked packages could be brute-forced through the validate-password endpoint; failed guesses are now limited per IP and package ( Reported via WordPress.org Plugin Review )
 * Security: A crafted URL could run shortcodes through the [this_url] tag in the login-required message; the tag now uses the page permalink ( Reported via Patchstack )
 * Fixed: A plugin update that WordPress could not finish ended in "Class WPDM\__\Installer not found" instead of WordPress's own error message
+* Security: Admin page headers now escape their tab and button links, labels and attributes
 
 = 3.3.81 - 2026.12.09 =
 * Fixed: Safari saved download file names with spaces or non-Latin characters as percent codes (e.g. My%20File.pdf)

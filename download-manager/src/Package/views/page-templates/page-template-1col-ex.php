@@ -5,13 +5,13 @@
     .w3eden .wpdm-exhibit {
         --ex-primary: var(--color-primary, #6366f1);
         --ex-primary-rgb: var(--color-primary-rgb, 99, 102, 241);
-        --ex-text: var(--color-text, #1e293b);
-        --ex-text-secondary: #475569;
-        --ex-text-muted: var(--color-muted, #94a3b8);
-        --ex-bg: var(--bg-body, #ffffff);
-        --ex-bg-muted: #f8fafc;
-        --ex-bg-accent: #f1f5f9;
-        --ex-border: var(--color-border, #e2e8f0);
+        --ex-text: var(--wpdm-text);
+        --ex-text-secondary: var(--wpdm-text-secondary);
+        --ex-text-muted: var(--wpdm-text-muted);
+        --ex-bg: var(--wpdm-surface);
+        --ex-bg-muted: var(--wpdm-surface-muted);
+        --ex-bg-accent: var(--wpdm-surface-sunken);
+        --ex-border: var(--wpdm-border);
         --ex-radius: 8px;
         --ex-transition: 150ms ease;
         max-width: 1600px;
@@ -171,17 +171,6 @@
         .w3eden .wpdm-exhibit__cell {
             min-width: calc(50% - 1px);
         }
-    }
-
-    /* ── Dark mode ── */
-    .w3eden.dark-mode .wpdm-exhibit {
-        --ex-text: var(--dm-text, #f1f5f9);
-        --ex-text-secondary: var(--dm-text-secondary, #cbd5e1);
-        --ex-text-muted: var(--dm-text-muted, #94a3b8);
-        --ex-bg: var(--dm-bg, #0f172a);
-        --ex-bg-muted: var(--dm-bg-secondary, #1e293b);
-        --ex-bg-accent: var(--dm-bg-tertiary, #334155);
-        --ex-border: var(--dm-border, rgba(255, 255, 255, .1));
     }
 
 </style>

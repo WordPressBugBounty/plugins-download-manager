@@ -5,13 +5,13 @@
     .w3eden .wpdm-cinema {
         --cn-primary: var(--color-primary, #6366f1);
         --cn-primary-rgb: var(--color-primary-rgb, 99, 102, 241);
-        --cn-text: var(--color-text, #1e293b);
-        --cn-text-secondary: #475569;
-        --cn-text-muted: var(--color-muted, #94a3b8);
-        --cn-bg: var(--bg-body, #ffffff);
+        --cn-text: var(--wpdm-text);
+        --cn-text-secondary: var(--wpdm-text-secondary);
+        --cn-text-muted: var(--wpdm-text-muted);
+        --cn-bg: var(--wpdm-surface);
         --cn-bg-theater: #0f172a;
-        --cn-bg-muted: #f1f5f9;
-        --cn-border: var(--color-border, #e2e8f0);
+        --cn-bg-muted: var(--wpdm-surface-sunken);
+        --cn-border: var(--wpdm-border);
         --cn-radius: 10px;
         --cn-transition: 150ms ease;
         max-width: 1600px;
@@ -199,14 +199,9 @@
     }
 
     /* ── Dark mode ── */
-    .w3eden.dark-mode .wpdm-cinema {
-        --cn-text: var(--dm-text, #f1f5f9);
-        --cn-text-secondary: var(--dm-text-secondary, #cbd5e1);
-        --cn-text-muted: var(--dm-text-muted, #94a3b8);
-        --cn-bg: var(--dm-bg, #0f172a);
+    .w3eden.dark-mode .wpdm-cinema,
+    body.wpdm-scheme-dark .w3eden:not(.light-mode) .wpdm-cinema {
         --cn-bg-theater: #020617;
-        --cn-bg-muted: var(--dm-bg-tertiary, #334155);
-        --cn-border: var(--dm-border, rgba(255, 255, 255, .1));
     }
 
 </style>

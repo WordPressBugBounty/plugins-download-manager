@@ -5,13 +5,13 @@
     .w3eden .wpdm-folio {
         --fo-primary: var(--color-primary, #6366f1);
         --fo-primary-rgb: var(--color-primary-rgb, 99, 102, 241);
-        --fo-text: var(--color-text, #1e293b);
-        --fo-text-secondary: #475569;
-        --fo-text-muted: var(--color-muted, #94a3b8);
-        --fo-bg: var(--bg-body, #ffffff);
-        --fo-bg-muted: #f8fafc;
-        --fo-bg-accent: #f1f5f9;
-        --fo-border: var(--color-border, #e2e8f0);
+        --fo-text: var(--wpdm-text);
+        --fo-text-secondary: var(--wpdm-text-secondary);
+        --fo-text-muted: var(--wpdm-text-muted);
+        --fo-bg: var(--wpdm-surface);
+        --fo-bg-muted: var(--wpdm-surface-muted);
+        --fo-bg-accent: var(--wpdm-surface-sunken);
+        --fo-border: var(--wpdm-border);
         --fo-radius: 12px;
         --fo-transition: 180ms ease;
         max-width: 1600px;
@@ -216,17 +216,6 @@
         }
         .w3eden .wpdm-folio__free { text-align: left; }
         .w3eden .wpdm-folio__preview iframe { min-height: 400px; }
-    }
-
-    /* ── Dark mode ── */
-    .w3eden.dark-mode .wpdm-folio {
-        --fo-text: var(--dm-text, #f1f5f9);
-        --fo-text-secondary: var(--dm-text-secondary, #cbd5e1);
-        --fo-text-muted: var(--dm-text-muted, #94a3b8);
-        --fo-bg: var(--dm-bg, #0f172a);
-        --fo-bg-muted: var(--dm-bg-secondary, #1e293b);
-        --fo-bg-accent: var(--dm-bg-tertiary, #334155);
-        --fo-border: var(--dm-border, rgba(255, 255, 255, .1));
     }
 
 </style>

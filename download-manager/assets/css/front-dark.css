@@ -80,6 +80,21 @@ body.wpdm-scheme-dark .w3eden:not(.light-mode) {
 }
 
 /* ==========================================================================
+   Package page under System
+   The visitor's device turns WPDM dark, but many themes stay light. The package
+   page then brings its own dark surface, so its text never lands on a light
+   page. Forced dark (.dark-mode, body.wpdm-scheme-dark) expects a dark theme
+   and is left as it is.
+   ========================================================================== */
+@media (prefers-color-scheme: dark) {
+    body:not(.wpdm-scheme-dark) .w3eden.wpdm-package-page:not(.light-mode):not(.dark-mode) {
+        background: var(--wpdm-page-bg);
+        border-radius: var(--wpdm-radius-lg);
+        padding: clamp(16px, 4vw, 32px);
+    }
+}
+
+/* ==========================================================================
    Component adjustments
    Only what a token can't express: components that pair a light-only colour
    (Settings > User Interface colours, --color-light) with token colours.

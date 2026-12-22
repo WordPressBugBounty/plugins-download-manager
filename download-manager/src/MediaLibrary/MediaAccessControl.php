@@ -14,6 +14,7 @@ use WPDM\__\Template;
 use WPDM\__\TempStorage;
 use WPDM\__\FileSystem;
 use WPDM\__\UI;
+use WPDM\Package\PackageLocks;
 
 class MediaAccessControl {
 	function __construct() {
@@ -56,15 +57,36 @@ class MediaAccessControl {
 			$password = get_post_meta( $mediaid, '__wpdm_media_pass', true );
 			//wpdmdd([wpdm_query_var('__pswd'), $password]);
 			$private = get_post_meta( $mediaid, '__wpdm_private', true );
+			// Only a private item with a password has anything to guess. Unprotected or
+			// missing items are never counted, so junk IDs can't leave counters behind.
+			$protected = $private && (string) $password !== '';
+
+			// Same lockout as package passwords: a few wrong guesses per IP and item, then a
+			// wait. The nonce is public and reusable, so it doesn't slow guessing (CWE-307).
+			if ( $protected ) {
+				$wait = PackageLocks::passwordLockoutRemaining( 'media', $mediaid );
+				if ( $wait > 0 ) {
+					wp_send_json( array(
+						'success' => false,
+						'error'   => '<b>' . esc_html__( 'Error:', 'download-manager' ) . '</b> ' . esc_html( PackageLocks::passwordLockoutMessage( $wait ) )
+					) );
+				}
+			}
+
 			// Require the item to actually be private with a non-empty password, and
-			// compare strictly — '' == '' and numeric type-juggling would otherwise
-			// hand out a download key for an unprotected/no-password item.
-			if ( $private && $password !== '' && (string) $password === (string) wpdm_query_var( '__pswd' ) ) {
+			// compare strictly (and in constant time) — '' == '' and numeric type-juggling
+			// would otherwise hand out a download key for an unprotected/no-password item.
+			if ( $protected && hash_equals( (string) $password, (string) wpdm_query_var( '__pswd' ) ) ) {
+				PackageLocks::clearPasswordFailures( 'media', $mediaid );
 				$mediakey  = uniqid();
 				$xpire_sex = (int) get_option( '__wpdm_private_link_expiration_period' ) * (int) get_option( '__wpdm_private_link_expiration_period_unit' );
 				$xpire_sex = $xpire_sex > 0 ? $xpire_sex : 30;
 				TempStorage::set( '__wpdm_meida_key_' . $mediakey, $mediaid, $xpire_sex );
 				wp_send_json( array( 'success' => true, '__mediakey' => $mediakey ) );
+			}
+
+			if ( $protected ) {
+				PackageLocks::recordPasswordFailure( 'media', $mediaid );
 			}
 		}
 		wp_send_json( array(

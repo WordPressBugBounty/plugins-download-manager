@@ -74,6 +74,8 @@ class Hooks
         $template = get_post_meta(get_the_ID(), '__wpdm_page_template', true);
         $data = WPDM()->package->fetchTemplate($template, get_the_ID(), 'page');
 
-        return UI::div($data, 'w3eden');
+        // wpdm-package-page: under System, front-dark.css gives the page its own dark surface for themes that stay light.
+        // Forced dark is set here too, so that rule leaves it alone from the first paint.
+        return UI::div($data, 'w3eden wpdm-package-page' . (get_option('__wpdm_color_scheme', 'system') === 'dark' ? ' dark-mode' : ''));
     }
 }

@@ -5,13 +5,13 @@
     .w3eden .wpdm-screen {
         --sc-primary: var(--color-primary, #6366f1);
         --sc-primary-rgb: var(--color-primary-rgb, 99, 102, 241);
-        --sc-text: var(--color-text, #1e293b);
-        --sc-text-secondary: #475569;
-        --sc-text-muted: var(--color-muted, #94a3b8);
-        --sc-bg: var(--bg-body, #ffffff);
-        --sc-bg-card: #ffffff;
-        --sc-bg-muted: #f8fafc;
-        --sc-border: var(--color-border, #e2e8f0);
+        --sc-text: var(--wpdm-text);
+        --sc-text-secondary: var(--wpdm-text-secondary);
+        --sc-text-muted: var(--wpdm-text-muted);
+        --sc-bg: var(--wpdm-surface);
+        --sc-bg-card: var(--wpdm-surface);
+        --sc-bg-muted: var(--wpdm-surface-muted);
+        --sc-border: var(--wpdm-border);
         --sc-radius: 8px;
         --sc-transition: 150ms ease;
         max-width: 1600px;
@@ -216,17 +216,6 @@
         .w3eden .wpdm-screen__cta .wpdm-download-link .btn {
             width: 100%;
         }
-    }
-
-    /* ── Dark mode ── */
-    .w3eden.dark-mode .wpdm-screen {
-        --sc-text: var(--dm-text, #f1f5f9);
-        --sc-text-secondary: var(--dm-text-secondary, #cbd5e1);
-        --sc-text-muted: var(--dm-text-muted, #94a3b8);
-        --sc-bg: var(--dm-bg, #0f172a);
-        --sc-bg-card: var(--dm-bg-secondary, #1e293b);
-        --sc-bg-muted: var(--dm-bg-tertiary, #334155);
-        --sc-border: var(--dm-border, rgba(255, 255, 255, .1));
     }
 
 </style>

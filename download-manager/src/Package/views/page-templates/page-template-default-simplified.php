@@ -5,13 +5,13 @@
     .w3eden .wpdm-compact {
         --cp-primary: var(--color-primary, #6366f1);
         --cp-primary-rgb: var(--color-primary-rgb, 99, 102, 241);
-        --cp-text: var(--color-text, #1e293b);
-        --cp-text-secondary: #475569;
-        --cp-text-muted: var(--color-muted, #94a3b8);
-        --cp-bg: var(--bg-body, #ffffff);
-        --cp-bg-muted: #f8fafc;
-        --cp-bg-accent: #f1f5f9;
-        --cp-border: var(--color-border, #e2e8f0);
+        --cp-text: var(--wpdm-text);
+        --cp-text-secondary: var(--wpdm-text-secondary);
+        --cp-text-muted: var(--wpdm-text-muted);
+        --cp-bg: var(--wpdm-surface);
+        --cp-bg-muted: var(--wpdm-surface-muted);
+        --cp-bg-accent: var(--wpdm-surface-sunken);
+        --cp-border: var(--wpdm-border);
         --cp-radius: 10px;
         --cp-transition: 150ms ease;
         max-width: 1600px;
@@ -172,16 +172,9 @@
     }
 
     /* ── Dark mode ── */
-    .w3eden.dark-mode .wpdm-compact {
-        --cp-text: var(--dm-text, #f1f5f9);
-        --cp-text-secondary: var(--dm-text-secondary, #cbd5e1);
-        --cp-text-muted: var(--dm-text-muted, #94a3b8);
-        --cp-bg: var(--dm-bg, #0f172a);
-        --cp-bg-muted: var(--dm-bg-secondary, #1e293b);
-        --cp-bg-accent: var(--dm-bg-tertiary, #334155);
-        --cp-border: var(--dm-border, rgba(255, 255, 255, .1));
-    }
-    .w3eden.dark-mode .wpdm-compact__expire {
+    
+    .w3eden.dark-mode .wpdm-compact__expire,
+    body.wpdm-scheme-dark .w3eden:not(.light-mode) .wpdm-compact__expire {
         color: #fbbf24;
         background: rgba(251, 191, 36, .1);
         border-color: rgba(251, 191, 36, .2);
