@@ -56,10 +56,18 @@ if ( ! defined( "ABSPATH" ) ) {
                     </div>
                     <div>
                         <ul id="tabs" class="nav nav-pills nav-stacked settings-tabs">
-							<?php Settings::renderMenu( $tab = wpdm_query_var( 'tab', [
+							<?php
+							// Only a registered tab: its name is printed back into this page below.
+							global $stabs;
+							$tab = wpdm_query_var( 'tab', [
 								'validate' => 'txt',
 								'default'  => 'basic'
-							] ) ); ?>
+							] );
+							if ( ! is_string( $tab ) || ! isset( $stabs[ $tab ] ) ) {
+								$tab = 'basic';
+							}
+							Settings::renderMenu( $tab );
+							?>
                         </ul>
                     </div>
                     <div class="panel panel-default sidebar-button">
@@ -121,7 +129,7 @@ if ( ! defined( "ABSPATH" ) ) {
 
                         <input type="hidden" name="task" id="task" value="wdm_save_settings"/>
                         <input type="hidden" name="action" id="action" value="wpdm_settings"/>
-                        <input type="hidden" name="section" id="section" value="<?php echo $tab; ?>"/>
+                        <input type="hidden" name="section" id="section" value="<?php echo esc_attr( $tab ); ?>"/>
                         <div id="fm_settings">
 							<?php
 							global $stabs;

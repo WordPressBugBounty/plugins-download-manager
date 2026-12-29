@@ -114,7 +114,9 @@ class Settings
 
 	    foreach ($stabs as $tab) {
 		    $isactive = ($sel == $tab['id']) ? 'class="active"' : '';
-		    echo "<li {$isactive}><a id='{$tab['id']}' data-icon='{$tab['icon']}' href='{$tab['link']}'><i class='{$tab['icon']}'></i>{$tab['title']}</a></li>";
+		    $id       = esc_attr( $tab['id'] );
+		    $icon     = esc_attr( isset( $tab['icon'] ) ? $tab['icon'] : '' );
+		    echo "<li {$isactive}><a id='{$id}' data-icon='{$icon}' href='" . esc_url( $tab['link'] ) . "'><i class='{$icon}'></i>" . wp_kses_post( $tab['title'] ) . "</a></li>";
 	    }
     }
 

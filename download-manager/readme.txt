@@ -5,7 +5,7 @@ Tags: download manager, document management, file manager, digital store, ecomme
 Requires at least: 5.3
 Tested up to: 7.2
 License: GPLv3
-Stable tag: 3.3.83
+Stable tag: 3.3.84
 
 This File Management & Digital Store plugin will help you to control file downloads & sell digital products from your WP site.
 
@@ -201,6 +201,9 @@ By using this plugin, you acknowledge and agree to the terms and policies of the
 19. More features
 
 == Changelog ==
+
+= 3.3.84 - 2026.12.30 =
+* Security: A crafted link to the settings page could run script in an administrator's browser through the tab name; only registered tabs are accepted now and the value is escaped ( Reported via Patchstack )
 
 = 3.3.83 - 2026.12.23 =
 * Security: Private media passwords could be guessed without limit through the media password form; wrong guesses now lock out per IP and file, like package passwords ( Reported by Faizan Baloch )
